@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>공군 기수별 일정표</title>
+<meta name="claude:search" content="기수를 고르거나 입대일을 입력하면 공군 병사의 수료일, 특기학교 복귀일, 일병·상병·병장 진급일, 100일 단위 기념일, 군생활 절반, 전역일을 계산해 타임라인으로 보여주는 계산기. 수료일·복귀일이 공휴일과 겹치면 날짜를 옮긴다. 밝은 하늘색 상단에 손 흔드는 공군 캐릭터가 있고, 진행률 막대와 남은 날을 크게 보여주고, 일정표를 PNG 이미지로 내려받을 수 있다. 전역일 계산기, 군 복무 일정표, D-day 계산기.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f7fb,#0a1222);--card:light-dark(#ffffff,#121d33);--ink:light-dark(#0e1a33,#e8eefa);--mute:light-dark(#5d6b84,#94a3bd);--line:light-dark(#e4e9f2,#22304b);
+--navy:#10295c;--sky:#00a0e3;--skyt:light-dark(#0079b0,#4cc3f5);--coral:#ff5d5d;--coralt:light-dark(#e0383d,#ff8080);--soft:light-dark(#e8f6fd,#0f2a40);
+--hdr:light-dark(#cdeafa,#1b4b80);--hink:light-dark(#10295c,#ffffff);--heye:light-dark(#0072a8,#9fdcf7);--hsub:light-dark(#3a5179,#d3e2f5);
+--r1:#9aa8bf;--r2:#00a0e3;--r3:#2f6fe0;--r4:light-dark(#10295c,#8fa8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.w{max-width:1040px;margin:0 auto;padding-inline:max(16px,4vw)}
+header{background:var(--hdr);color:var(--hink);padding-top:clamp(20px,4vw,40px);padding-bottom:84px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;inset:auto -10% -120px -10%;height:200px;background:var(--sky);border-radius:50% 50% 0 0/100% 100% 0 0;opacity:.22}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;position:relative;z-index:1}
+.eyebrow{font-size:14px;font-weight:700;color:var(--heye);margin:0 0 6px}
+h1{font-size:clamp(32px,7vw,54px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+.sub{margin:10px 0 0;color:var(--hsub);font-size:15px}
+.char{width:clamp(96px,20vw,170px);height:auto;margin-bottom:-24px;filter:drop-shadow(0 6px 8px rgba(16,41,92,.22))}
+.panel{background:var(--card);border-radius:20px;box-shadow:0 10px 30px rgba(16,41,92,.12);padding:clamp(16px,3vw,24px);margin-top:-60px;position:relative;z-index:2}
+form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:640px){form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mute)}
+input{font:inherit;font-size:17px;font-weight:600;min-height:48px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%}
+input:focus-visible,button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+#gmsg{margin:8px 0 0;font-size:14px;color:var(--coralt);min-height:0}
+#gmsg:empty{display:none}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-top:14px;padding:2px 2px 8px;scrollbar-width:thin;position:relative}
+.chips button{flex:none;font:inherit;font-size:14px;font-weight:700;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:6px 12px;line-height:1.25;text-align:left;cursor:pointer;min-height:44px}
+.chips button span{display:block;font-weight:500;font-size:13px;color:var(--mute)}
+.chips button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.chips button[aria-pressed=true] span{color:#9fdcf7}
+section{margin-top:20px}
+.stat{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:0}
+.stat>div{padding:4px 18px;border-left:1px solid var(--line)}
+.stat>div:first-child{border:0;padding-left:0}
+.stat b{display:block;font-size:clamp(26px,5vw,40px);line-height:1.1;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat .hot b{color:var(--coralt)}
+.stat span{font-size:13px;color:var(--mute)}
+@media(max-width:560px){.stat{grid-template-columns:1fr 1fr}.stat>div:first-child{grid-column:1/-1;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:12px}.stat>div:nth-child(2){border:0;padding-left:0}}
+.bar{display:flex;height:14px;border-radius:99px;overflow:hidden;position:relative;margin-top:20px;background:var(--line)}
+.bar i{display:block}
+.now{position:absolute;top:-4px;bottom:-4px;width:4px;background:var(--coral);border-radius:2px;box-shadow:0 0 0 2px var(--card)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:13px;color:var(--mute)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c);vertical-align:-1px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+h2{font-size:22px;margin:0;font-weight:800}
+.range{color:var(--mute);font-size:14px}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:9.5em 22px minmax(0,1fr);align-items:start;gap:10px;padding:12px 0;position:relative}
+li::before{content:"";position:absolute;left:calc(9.5em + 20px);top:0;bottom:0;width:2px;background:var(--line)}
+li:first-child::before{top:22px}li:last-child::before{bottom:calc(100% - 22px)}
+li time{font-weight:600;font-variant-numeric:tabular-nums;padding-top:1px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--card);border:3px solid var(--c,var(--r1));margin:5px 0 0 4px;position:relative;z-index:1}
+li b{font-weight:800;margin-right:8px}
+.c{color:var(--mute);font-size:15px}
+.hol{display:block;color:var(--coralt);font-size:13px;font-weight:600}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--coral);color:#fff;vertical-align:2px;margin-left:6px}
+.rank b{color:var(--c)}
+li.past{opacity:.5}
+li.next{background:var(--soft);border-radius:12px;margin-inline:-10px;padding-inline:10px;grid-template-columns:9.5em 22px minmax(0,1fr)}
+li.next::before{left:calc(9.5em + 30px)}
+li.end{background:var(--navy);color:#fff;border-radius:14px;margin:10px -10px 0;padding:14px 10px}
+li.end::before{display:none}li.end .c{color:#c9d6ee}li.end .dot{--c:var(--sky);background:var(--navy)}
+@media(max-width:560px){li,li.next{grid-template-columns:22px minmax(0,1fr)}li time{grid-column:2;grid-row:1;font-size:14px;color:var(--mute)}li .dot{grid-row:1/3}li>div{grid-column:2}li::before,li.next::before{left:10px}li.next::before{left:20px}}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.btn{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--navy);color:#fff;cursor:pointer}
+:root[data-theme=dark] .btn{background:var(--sky);color:#08172f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{background:var(--sky);color:#08172f}}
+#msg{color:var(--skyt);font-weight:600;font-size:14px}
+details{margin-top:8px}
+summary{cursor:pointer;font-weight:700;padding:8px 0;min-height:44px;display:flex;align-items:center}
+.note{color:var(--mute);font-size:14px;margin:6px 0}
+footer{padding:28px 0 40px}
+</style>
+</head>
+<body>
+<header><div class="w top">
+<div>
+<p class="eyebrow">공군 병 복무 일정 계산기</p>
+<h1 id="ttl">공군 일정표</h1>
+<p class="sub">기수를 고르거나 입대일을 넣으면 수료·진급·전역일을 계산합니다.</p>
+</div>
+<img class="char" src="char.webp" width="440" height="532" alt="손을 흔드는 공군 캐릭터">
+</div></header>
+
+<main class="w">
+<div class="panel">
+<form id="f">
+<label>기수<input id="gisu" type="number" inputmode="numeric" placeholder="예: 887" value="886"></label>
+<label>입대일<input id="ent" type="date" value="2026-12-21"></label>
+<label>복무기간 (개월)<input id="mon" type="number" inputmode="numeric" min="1" max="36" value="21"></label>
+<label>수료 일차<input id="trn" type="number" inputmode="numeric" min="1" max="120" value="33"></label>
+</form>
+<p id="gmsg" role="status"></p>
+<div class="chips" id="chips" aria-label="기수 선택"></div>
+</div>
+
+<section class="panel" style="margin-top:16px">
+<div class="stat" id="sum"></div>
+<div class="bar" id="bar"></div>
+<div class="legend" id="legend"></div>
+</section>
+
+<section class="panel" style="margin-top:16px">
+<div class="head"><h2>일정표</h2><span class="range" id="range"></span></div>
+<ol id="rows"></ol>
+<div class="tools"><button class="btn" id="dl" type="button">일정표 이미지로 다운받기</button><span id="msg" role="status"></span></div>
+<div id="pv" hidden><p class="note">이 화면에서는 바로 저장할 수 없습니다. 아래 이미지를 길게 누르거나 마우스 오른쪽 버튼으로 저장하세요.</p><img id="pvimg" alt="일정표 이미지" style="width:100%;max-width:540px;border-radius:12px;border:1px solid var(--line)"></div>
+</section>
+
+<footer>
+<details>
+<summary>계산 기준과 출처</summary>
+<p class="note">N일 = 입대일 + (N−1)일. 진급은 입대일이 1일이면 그 달, 아니면 다음 달을 1개월째로 세어 일병 +2개월, 상병 +8개월, 병장 +14개월의 1일. 전역일 = 입대일 + 복무개월 − 1일. 군생활 50% = 전체 복무일수의 절반째 날.</p>
+<p class="note">수료일이 공휴일이면 그 전 평일(보통 목요일)로 앞당기고, 수료 다음 월요일인 특기학교 복귀일이 공휴일이면 그 뒤 첫 평일로 늦춥니다. 공휴일은 2025~2029년 대한민국 공휴일(대체공휴일·선거일, 노동절·제헌절 포함) 기준입니다. 2025.1.27처럼 이미 지정된 임시공휴일은 들어 있고, 앞으로 지정될 임시공휴일은 빠져 있습니다.</p>
+<p class="note">기수별 입대일: 865~898기, 「2025·2026·2027년도 공군 병 연간 모집일정」 기준입니다. 모집일정은 사정에 따라 바뀔 수 있으니 병무청 누리집 공지를 확인하세요. 표에 없는 날짜를 넣으면 기수는 비워집니다.</p>
+</details>
+<p class="note">비공식 계산기입니다. 진급 누락, 복무기간 단축·조정, 수료 일정 변경이 있으면 실제 날짜가 달라지니 부대 공지를 확인하세요.</p>
+</footer>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const W='일월화수목금토';
+const D=(y,m,d)=>new Date(y,m,d);
+const add=(t,n)=>D(t.getFullYear(),t.getMonth(),t.getDate()+n);
+const dim=(y,m)=>D(y,m+1,0).getDate();
+const addM=(t,n)=>{const y=t.getFullYear(),m=t.getMonth()+n,yy=y+Math.floor(m/12),mm=((m%12)+12)%12;return D(yy,mm,Math.min(t.getDate(),dim(yy,mm)))};
+const diff=(a,b)=>Math.round((b-a)/864e5);
+const p2=n=>String(n).padStart(2,'0');
+const fmt=t=>`${t.getFullYear()}.${p2(t.getMonth()+1)}.${p2(t.getDate())} (${W[t.getDay()]})`;
+const span=(a,b)=>{let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();let x=addM(a,m);if(x>b){m--;x=addM(a,m)}const d=diff(x,b);return d?`${m}개월 ${d}일`:`${m}개월`};
+const t0=new Date(),today=D(t0.getFullYear(),t0.getMonth(),t0.getDate());
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let last=null;
+// 대한민국 공휴일 2025~2029 (대체공휴일·선거일, 이미 지정된 임시공휴일 포함)
+const HOL={"2025-01-01":"신정","2025-01-27":"임시공휴일","2025-01-28":"설날 전날","2025-01-29":"설날","2025-01-30":"설날 다음날","2025-03-01":"삼일절","2025-03-03":"삼일절 대체 휴일","2025-05-05":"부처님오신날 · 어린이날","2025-05-06":"부처님오신날 대체 휴일 · 어린이날 대체 휴일","2025-06-03":"대통령 선거일","2025-06-06":"현충일","2025-08-15":"광복절","2025-10-03":"개천절","2025-10-05":"추석 전날","2025-10-06":"추석","2025-10-07":"추석 다음날","2025-10-08":"추석 대체 휴일","2025-10-09":"한글날","2025-12-25":"성탄절","2026-01-01":"신정","2026-02-16":"설날 전날","2026-02-17":"설날","2026-02-18":"설날 다음날","2026-03-01":"삼일절","2026-03-02":"삼일절 대체 휴일","2026-05-01":"노동절","2026-05-05":"어린이날","2026-05-24":"부처님오신날","2026-05-25":"부처님오신날 대체 휴일","2026-06-03":"지방선거일","2026-06-06":"현충일","2026-07-17":"제헌절","2026-08-15":"광복절","2026-08-17":"광복절 대체 휴일","2026-09-24":"추석 전날","2026-09-25":"추석","2026-09-26":"추석 다음날","2026-10-03":"개천절","2026-10-05":"개천절 대체 휴일","2026-10-09":"한글날","2026-12-25":"성탄절","2027-01-01":"신정","2027-02-06":"설날 전날","2027-02-07":"설날","2027-02-08":"설날 다음날","2027-02-09":"설날 대체 휴일","2027-03-01":"삼일절","2027-05-01":"노동절","2027-05-03":"노동절 대체 휴일","2027-05-05":"어린이날","2027-05-13":"부처님오신날","2027-06-06":"현충일","2027-07-17":"제헌절","2027-07-19":"제헌절 대체 휴일","2027-08-15":"광복절","2027-08-16":"광복절 대체 휴일","2027-09-14":"추석 전날","2027-09-15":"추석","2027-09-16":"추석 다음날","2027-10-03":"개천절","2027-10-04":"개천절 대체 휴일","2027-10-09":"한글날","2027-10-11":"한글날 대체 휴일","2027-12-25":"성탄절","2027-12-27":"성탄절 대체 휴일","2028-01-01":"신정","2028-01-26":"설날 전날","2028-01-27":"설날","2028-01-28":"설날 다음날","2028-03-01":"삼일절","2028-04-12":"국회의원 선거일","2028-05-01":"노동절","2028-05-02":"부처님오신날","2028-05-05":"어린이날","2028-06-06":"현충일","2028-07-17":"제헌절","2028-08-15":"광복절","2028-10-02":"추석 전날","2028-10-03":"개천절 · 추석","2028-10-04":"추석 다음날","2028-10-05":"추석 대체 휴일","2028-10-09":"한글날","2028-12-25":"성탄절","2029-01-01":"신정","2029-02-12":"설날 전날","2029-02-13":"설날","2029-02-14":"설날 다음날","2029-03-01":"삼일절","2029-05-01":"노동절","2029-05-05":"어린이날","2029-05-07":"어린이날 대체 휴일","2029-05-20":"부처님오신날","2029-05-21":"부처님오신날 대체 휴일","2029-06-06":"현충일","2029-07-17":"제헌절","2029-08-15":"광복절","2029-09-21":"추석 전날","2029-09-22":"추석","2029-09-23":"추석 다음날","2029-09-24":"추석 대체 휴일","2029-10-03":"개천절","2029-10-09":"한글날","2029-12-25":"성탄절"};
+const iso=t=>`${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}`;
+const off=t=>t.getDay()%6===0||!!HOL[iso(t)];
+const md=t=>`${t.getMonth()+1}.${t.getDate()}(${W[t.getDay()]})`;
+// 기수: [입대일, 모집일정표의 수료일]
+const G={
+865:['2025-02-03','2025-03-07'],866:['2025-03-10','2025-04-11'],867:['2025-04-14','2025-05-16'],868:['2025-05-19','2025-06-20'],
+869:['2025-06-23','2025-07-25'],870:['2025-07-28','2025-08-29'],871:['2025-09-01','2025-10-02'],872:['2025-10-13','2025-11-14'],
+873:['2025-11-17','2025-12-19'],874:['2025-12-22','2026-01-23'],
+875:['2026-01-19','2026-02-20'],876:['2026-02-23','2026-03-27'],877:['2026-03-23','2026-04-24'],878:['2026-04-20','2026-05-22'],
+879:['2026-05-18','2026-06-19'],880:['2026-06-22','2026-07-24'],881:['2026-07-27','2026-08-28'],882:['2026-08-31','2026-10-02'],
+883:['2026-09-28','2026-10-30'],884:['2026-10-26','2026-11-27'],885:['2026-11-23','2026-12-24'],886:['2026-12-21','2027-01-22'],
+887:['2027-01-18','2027-02-19'],888:['2027-02-15','2027-03-19'],889:['2027-03-15','2027-04-16'],890:['2027-04-12','2027-05-14'],
+891:['2027-05-10','2027-06-11'],892:['2027-06-07','2027-07-09'],893:['2027-08-02','2027-09-03'],894:['2027-08-30','2027-10-01'],
+895:['2027-09-27','2027-10-29'],896:['2027-10-25','2027-11-26'],897:['2027-11-22','2027-12-24'],898:['2027-12-20','2028-01-21']};
+const byDate=Object.fromEntries(Object.entries(G).map(([k,v])=>[v[0],k]));
+const dot=s=>s.slice(2).replace(/-/g,'.');
+$('chips').innerHTML=Object.entries(G).map(([k,v])=>`<button type="button" data-g="${k}" aria-pressed="false">${k}기<span>${dot(v[0])}</span></button>`).join('');
+const RK=[['이병','var(--r1)'],['일병','var(--r2)'],['상병','var(--r3)'],['병장','var(--r4)']];
+$('legend').innerHTML=RK.map(r=>`<span style="--c:${r[1]}">${r[0]}</span>`).join('')+'<span style="--c:var(--coral)">오늘</span>';
+
+function sync(src){
+  const g=$('gisu').value.trim();
+  if(src==='gisu'){
+    if(G[g]){$('ent').value=G[g][0];$('gmsg').textContent=''}
+    else $('gmsg').textContent=g?`${g}기는 등록된 입대일이 없습니다. 입대일을 직접 넣으세요.`:'';
+  }else if(src==='ent'){
+    const k=byDate[$('ent').value];$('gisu').value=k||'';
+    $('gmsg').textContent=k?'':'등록된 기수의 입대일이 아니어서 기수를 비웠습니다.';
+  }
+  const cur=$('gisu').value.trim(),c=$('chips');
+  for(const b of c.children){const on=b.dataset.g===cur&&G[cur][0]===$('ent').value;b.setAttribute('aria-pressed',String(on));if(on)c.scrollLeft=b.offsetLeft-(c.clientWidth-b.offsetWidth)/2}
+}
+
+function draw(){
+  const v=$('ent').value;if(!/^\d{4}-\d\d-\d\d$/.test(v))return;
+  const [y,m,d]=v.split('-').map(Number),e=D(y,m-1,d);
+  const mon=Math.max(1,Math.min(36,+$('mon').value||21)),trn=Math.max(1,+$('trn').value||33);
+  const g=$('gisu').value.trim();
+  const end=add(addM(e,mon),-1),total=diff(e,end)+1;
+  const s=d===1?D(y,m-1,1):D(y,m,1);
+  const p1=addM(s,2),p2_=addM(s,8),p3=addM(s,14);
+  const left=t=>diff(t,end);
+  const s0=add(e,trn-1);let sur=s0;while(off(sur))sur=add(sur,-1);
+  const r0=add(s0,(8-s0.getDay())%7||7);let ret=r0;while(off(ret))ret=add(ret,1);
+  const why=t=>HOL[iso(t)]||(t.getDay()===6?'토요일':'일요일');
+  const ev=[
+    {k:'입영',t:e,c:'1일차',r:0},
+    {k:'수료 · 이병',t:sur,c:(diff(e,sur)+1)+'일차'+(sur<s0?` · 원래 ${md(s0)}이 ${why(s0)}이라 앞당김`:''),r:0,a:1},
+    {k:'특기학교 복귀',t:ret,c:ret>r0?`원래 ${md(r0)}이 ${why(r0)}이라 늦춰짐`:'수료 다음 월요일',r:0,a:1},
+    {k:'일병 진급',t:p1,c:'일병 기간 '+span(p1,p2_),r:1,rank:1},
+    {k:'상병 진급',t:p2_,c:'상병 기간 '+span(p2_,p3),r:2,rank:1},
+    {k:'병장 진급',t:p3,c:'병장 기간 '+span(p3,add(end,1)),r:3,rank:1},
+    {k:'군생활 50%',t:add(e,Math.round(total/2)-1),c:'군생활 꺾이는 날',a:1},
+    {k:'1주년',t:addM(e,12),c:''}
+  ];
+  for(let n=100;n<total;n+=100)ev.push({k:n+'일',t:add(e,n-1),c:''});
+  ev.forEach(x=>{if(!x.c&&x.t<end)x.c='전역 '+left(x.t)+'일 전'});
+  ev.sort((a,b)=>a.t-b.t);
+  const nx=ev.find(x=>x.t>=today);
+  const col=x=>x.rank?RK[x.r][1]:x.a?'var(--coral)':'var(--r1)';
+  const hol=t=>HOL[iso(t)]?`<small class="hol">${esc(HOL[iso(t)])}</small>`:'';
+  $('rows').innerHTML=ev.map(x=>`<li class="${x.t<today?'past':x===nx?'next':''}${x.rank?' rank':''}" style="--c:${col(x)}"><time>${fmt(x.t)}${hol(x.t)}</time><span class="dot"></span><div><b>${esc(x.k)}</b>${x===nx?'<span class="pill">다음 일정</span>':''}<div class="c">${esc(x.c)}</div></div></li>`).join('')
+   +`<li class="end"><time>${fmt(end)}${hol(end)}</time><span class="dot"></span><div><b>전역</b><div class="c">${mon}개월 복무 완료 · 총 ${total}일</div></div></li>`;
+  const title=g?`공군 ${g}기 일정표`:'공군 일정표';
+  $('ttl').textContent=title;document.title=title;
+  $('range').textContent=`${fmt(e)} ~ ${fmt(end)}`;
+
+  const day=diff(e,today)+1,pct=Math.max(0,Math.min(100,(day-1)/(total-1)*100));
+  const st=day<1?[`D-${1-day}`,'입대까지']:day>total?['전역 완료',fmt(end)]:[`${day}일차`,`오늘 · 전역까지 ${left(today)}일`];
+  $('sum').innerHTML=[
+    [st[0],st[1],1],
+    [`${pct.toFixed(1)}%`,'복무 진행률'],
+    [fmt(end).slice(0,10),`전역일 (${W[end.getDay()]})`]
+  ].map(a=>`<div class="${a[2]?'hot':''}"><b>${a[0]}</b><span>${a[1]}</span></div>`).join('');
+
+  const seg=[[e,p1],[p1,p2_],[p2_,p3],[p3,add(end,1)]];
+  $('bar').innerHTML=seg.map((a,i)=>`<i style="flex:${Math.max(0,diff(a[0],a[1]))};background:${RK[i][1]}" title="${RK[i][0]}"></i>`).join('')
+    +(day>=1&&day<=total?`<span class="now" style="left:calc(${pct}% - 2px)" title="오늘"></span>`:'');
+
+  last={title,e,end,mon,total,ev,g};
+}
+
+$('f').addEventListener('input',e=>{sync(e.target.id);draw()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('gisu').value=b.dataset.g;sync('gisu');draw();$('f').dispatchEvent(new Event('input'))});
+$('f').addEventListener('submit',ev=>ev.preventDefault());
+// ---- 일정표 이미지 (PNG) ----
+const FONT='"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+const charImg=new Image();charImg.src='char.webp';
+function wrap(c,t,w){const out=[];let cur='';for(const wd of t.split(' ')){const n=cur?cur+' '+wd:wd;if(c.measureText(n).width>w&&cur){out.push(cur);cur=wd}else cur=n}if(cur)out.push(cur);return out}
+async function makePNG(){
+  try{await document.fonts.load(`800 40px ${FONT}`);await document.fonts.load(`500 30px ${FONT}`)}catch(_){}
+  try{await charImg.decode()}catch(_){}
+  const L=last,Wd=1080,pad=40,cols=[pad,330,690,Wd-pad];
+  const rows=L.ev.map(x=>{const [a,...b]=x.c.split(' · ');return{x,main:a||'',note:b.join(' · '),hol:HOL[iso(x.t)]||''}});
+  const m=document.createElement('canvas').getContext('2d');
+  rows.forEach(r=>{m.font=`500 22px ${FONT}`;r.nl=r.note?wrap(m,r.note,cols[3]-cols[2]-24):[];r.h=84+(r.nl.length?r.nl.length*28:0)+(r.hol&&!r.nl.length?14:0)});
+  const H=330+70+rows.reduce((a,r)=>a+r.h,0)+92+80;
+  const cv=document.createElement('canvas');cv.width=Wd;cv.height=H;const c=cv.getContext('2d');
+  c.fillStyle='#ffffff';c.fillRect(0,0,Wd,H);
+  c.fillStyle='#cdeafa';c.fillRect(0,0,Wd,330);
+  c.save();c.beginPath();c.rect(0,0,Wd,330);c.clip();c.fillStyle='rgba(0,160,227,.18)';c.beginPath();c.ellipse(Wd/2,420,760,170,0,Math.PI,2*Math.PI);c.fill();c.restore();
+  if(charImg.naturalWidth){const h=280,w=h*charImg.naturalWidth/charImg.naturalHeight;c.drawImage(charImg,Wd-pad-w,330-h-12,w,h)}
+  c.textBaseline='alphabetic';c.fillStyle='#0072a8';c.font=`700 26px ${FONT}`;c.fillText('공군 병 복무 일정표',pad+8,120);
+  c.fillStyle='#10295c';c.font=`800 76px ${FONT}`;c.fillText(L.title,pad+4,205);
+  c.fillStyle='#3a5179';c.font=`600 28px ${FONT}`;c.fillText(`복무기간  ${fmt(L.e).slice(0,10)} ~ ${fmt(L.end).slice(0,10)}  (${L.mon}개월)`,pad+8,262);
+  let y=330;const mid=(a,b)=>(cols[a]+cols[b])/2;
+  c.fillStyle='#10295c';c.fillRect(pad,y,Wd-2*pad,70);c.fillStyle='#fff';c.font=`700 28px ${FONT}`;c.textAlign='center';c.textBaseline='middle';
+  ['구분','날짜','내용'].forEach((t,i)=>c.fillText(t,mid(i,i+1),y+35));y+=70;
+  const tint={k1:'#00a0e3',k2:'#2f6fe0',k3:'#10295c',a:'#e0383d'};
+  for(const r of rows){const x=r.x,col=x.rank?[tint.k1,tint.k2,tint.k3][x.r-1]:x.a?tint.a:'#0e1a33';
+    if(x.rank||x.a){c.fillStyle=x.rank?'#eef7fd':'#fff4f3';c.fillRect(pad,y,Wd-2*pad,r.h)}
+    c.strokeStyle='#e4e9f2';c.lineWidth=2;c.beginPath();c.moveTo(pad,y+r.h);c.lineTo(Wd-pad,y+r.h);c.stroke();
+    const cy=y+42;c.fillStyle=col;c.font=`800 32px ${FONT}`;c.fillText(x.k,mid(0,1),cy);
+    c.fillStyle=x.rank||x.a?col:'#26324a';c.font=`500 30px ${FONT}`;c.fillText(fmt(x.t),mid(1,2),cy);
+    if(r.hol){c.fillStyle='#e0383d';c.font=`700 20px ${FONT}`;c.fillText(r.hol,mid(1,2),cy+30)}
+    c.fillStyle=x.rank||x.a?col:'#26324a';c.font=`500 28px ${FONT}`;c.fillText(r.main,mid(2,3),cy);
+    c.fillStyle='#5d6b84';c.font=`500 22px ${FONT}`;r.nl.forEach((l,i)=>c.fillText(l,mid(2,3),cy+34+i*28));
+    y+=r.h}
+  c.fillStyle='#10295c';c.fillRect(pad,y,Wd-2*pad,92);c.fillStyle='#ffd84a';c.font=`800 34px ${FONT}`;
+  c.fillText('전역',mid(0,1),y+46);c.fillText(fmt(L.end),mid(1,2),y+46);c.fillText(`${L.mon}개월 복무 완료`,mid(2,3),y+46);y+=92;
+  c.fillStyle='#8a96aa';c.font=`500 20px ${FONT}`;c.fillText('비공식 계산 결과입니다. 진급 누락·일정 변경 시 실제 날짜와 다를 수 있습니다.',Wd/2,y+42);
+  return new Promise(res=>cv.toBlob(res,'image/png'));
+}
+let dlp=null;
+$('dl').addEventListener('click',async()=>{
+  if(!last)return;const btn=$('dl');btn.disabled=true;$('msg').textContent='이미지를 만드는 중…';
+  const name=`${last.g?'공군'+last.g+'기':'공군'}_일정표_${iso(last.e)}.png`;
+  try{
+    const blob=await makePNG();
+    dlp=dlp||(window.claude?.use?window.claude.use('downloads'):Promise.resolve(null));
+    const dl=await Promise.race([dlp,new Promise(r=>setTimeout(()=>r(null),4000))]);
+    if(dl){try{await dl.save({filename:name,data:blob});$('msg').textContent='저장했습니다.';$('pv').hidden=true;return}
+      catch(err){if(err?.code==='declined'){$('msg').textContent='저장을 취소했습니다.';return}if(err?.code==='rate_limited'){$('msg').textContent='잠시 후 다시 눌러 주세요.';return}}}
+    $('pvimg').src=URL.createObjectURL(blob);$('pv').hidden=false;$('msg').textContent='';
+  }catch(_){$('msg').textContent='이미지를 만들지 못했습니다.'}
+  finally{btn.disabled=false}
+});
+try{const s=JSON.parse(localStorage.getItem('afsched')||'null');if(s)for(const k in s)if($(k))$(k).value=s[k]}catch(_){}
+$('f').addEventListener('input',()=>{try{localStorage.setItem('afsched',JSON.stringify({gisu:$('gisu').value,ent:$('ent').value,mon:$('mon').value,trn:$('trn').value}))}catch(_){}});
+sync();draw();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
