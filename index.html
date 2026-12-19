@@ -242,7 +242,7 @@ async function makePNG(){
   const rows=L.ev.map(x=>{const [a,...b]=x.c.split(' · ');return{x,main:a||'',note:b.join(' · '),hol:HOL[iso(x.t)]||''}});
   const m=document.createElement('canvas').getContext('2d');
   rows.forEach(r=>{m.font=`500 22px ${FONT}`;r.nl=r.note?wrap(m,r.note,cols[3]-cols[2]-24):[];r.h=84+(r.nl.length?r.nl.length*28:0)+(r.hol&&!r.nl.length?14:0)});
-  const H=330+70+rows.reduce((a,r)=>a+r.h,0)+92+80;
+  const H=330+70+rows.reduce((a,r)=>a+r.h,0)+92+80+36;
   const cv=document.createElement('canvas');cv.width=Wd;cv.height=H;const c=cv.getContext('2d');
   c.fillStyle='#ffffff';c.fillRect(0,0,Wd,H);
   c.fillStyle='#cdeafa';c.fillRect(0,0,Wd,330);
@@ -267,6 +267,7 @@ async function makePNG(){
   c.fillStyle='#10295c';c.fillRect(pad,y,Wd-2*pad,92);c.fillStyle='#ffd84a';c.font=`800 34px ${FONT}`;
   c.fillText('전역',mid(0,1),y+46);c.fillText(fmt(L.end),mid(1,2),y+46);c.fillText(`${L.mon}개월 복무 완료`,mid(2,3),y+46);y+=92;
   c.fillStyle='#8a96aa';c.font=`500 20px ${FONT}`;c.fillText('비공식 계산 결과입니다. 진급 누락·일정 변경 시 실제 날짜와 다를 수 있습니다.',Wd/2,y+42);
+  c.fillStyle='#5d6b84';c.font=`600 20px ${FONT}`;c.fillText('Made by 군화모 874밝은돌',Wd/2,y+78);
   return new Promise(res=>cv.toBlob(res,'image/png'));
 }
 let dlp=null;
