@@ -273,7 +273,10 @@ $('dl').addEventListener('click',async()=>{
   const name=`${last.g?'공군'+last.g+'기':'공군'}_일정표_${iso(last.e)}.png`;
   try{
     const blob=await makePNG();
-    dlp=dlp||(window.claude?.use?window.claude.use('downloads'):Promise.resolve(null));
+    if(!window.claude?.use){ // claude.ai 밖(GitHub Pages 등): 브라우저 기본 다운로드
+      const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=`airforce${last.g?'-'+last.g:''}-schedule-${iso(last.e)}.png`;document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(u),60000);$('msg').textContent='다운로드했습니다.';$('pv').hidden=true;return}
+    dlp=dlp||window.claude.use('downloads');
     const dl=await Promise.race([dlp,new Promise(r=>setTimeout(()=>r(null),4000))]);
     if(dl){try{await dl.save({filename:name,data:blob});$('msg').textContent='저장했습니다.';$('pv').hidden=true;return}
       catch(err){if(err?.code==='declined'){$('msg').textContent='저장을 취소했습니다.';return}if(err?.code==='rate_limited'){$('msg').textContent='잠시 후 다시 눌러 주세요.';return}}}
