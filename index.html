@@ -43,6 +43,7 @@ section{margin-top:20px}
 .stat>div:first-child{border:0;padding-left:0}
 .stat b{display:block;font-size:clamp(26px,5vw,40px);line-height:1.1;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .stat .hot b{color:var(--coralt)}
+.stat b .dd{font-style:normal;font-size:.62em;font-weight:700;margin-left:.4em;opacity:.75;white-space:nowrap}
 .stat span{font-size:13px;color:var(--mute)}
 @media(max-width:560px){.stat{grid-template-columns:1fr 1fr}.stat>div:first-child{grid-column:1/-1;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:12px}.stat>div:nth-child(2){border:0;padding-left:0}}
 .bar{display:flex;height:14px;border-radius:99px;overflow:hidden;position:relative;margin-top:20px;background:var(--line)}
@@ -214,7 +215,7 @@ function draw(){
   $('range').textContent=`${fmt(e)} ~ ${fmt(end)}`;
 
   const day=diff(e,today)+1,pct=Math.max(0,Math.min(100,(day-1)/(total-1)*100));
-  const st=day<1?[`D-${1-day}`,'입대까지']:day>total?['전역 완료',fmt(end)]:[`${day}일차`,`오늘 · 전역까지 ${left(today)}일`];
+  const st=day<1?[`D-${1-day}`,'입대까지']:day>total?['전역 완료',fmt(end)]:[`${day}일차<em class="dd">D-${left(today)||'DAY'}</em>`,'복무 일차 · 전역까지 남은 날'];
   $('sum').innerHTML=[
     [st[0],st[1],1],
     [`${pct.toFixed(1)}%`,'복무 진행률'],
